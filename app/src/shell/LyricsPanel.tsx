@@ -1,5 +1,5 @@
 // Registers <am-lyrics>.
-import '@uimaxbai/am-lyrics/am-lyrics.js';
+import '@/lib/am-lyrics/am-lyrics.js';
 import { Check, ChevronDown, Languages, Minus, Settings2, Speech } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { PillLoader } from '@/components/PillLoader';
