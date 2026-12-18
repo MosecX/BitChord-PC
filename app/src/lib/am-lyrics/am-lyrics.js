@@ -8213,8 +8213,10 @@ class AmLyrics extends i$2 {
             if (isLast && mainHasTrailingSpace[groupIdx]) {
               text = text.replace(/\s+$/, '');
             }
-            // Permitir animación de caracteres en line-synced si tiene emphasis/glow
-            const animateSyllable = isAnimatedByChar && (!groupLineSynced || isGlowing || isGrowable);
+            // Para line-synced con emphasis/glow: renderizar con has-chars + finished
+            // para que el texto ya esté blanco, y solo corra el rise/glow de caracteres.
+            const isLineSyncedWithGlow = groupLineSynced && (isGlowing || isGrowable);
+            const animateSyllable = isAnimatedByChar && (!groupLineSynced || isLineSyncedWithGlow);
             let syllableContent = text;
             if (animateSyllable) {
               syllableContent = x`${AmLyrics.segmentGraphemes(text).map(char => {
@@ -8224,7 +8226,8 @@ class AmLyrics extends i$2 {
                 return x`<span class="char-motion"><span class="char" data-char-index="${charIndexInsideWord}" data-syllable-char-index="${charIndexInsideWord}">${char}</span></span>`;
               })}`;
             }
-            return x`<span class="lyrics-syllable${wordIsRTL ? ' rtl-text' : ''}${groupLineSynced ? ' line-synced' : ''}${animateSyllable ? ' has-chars' : ' no-chars'}" ?data-word-boundary="${isLast && mainHasTrailingSpace[groupIdx]}" ?data-leading-boundary="${isFirst && mainHasLeadingSpace[groupIdx]}" data-start-time="${startTimeMs}" data-end-time="${endTimeMs}" data-duration="${durationMs}" data-word-duration="${wordDuration}" data-syllable-index="${sylIdx}" data-word-index="${groupIdx}" data-word-length="${visibleWordLength}" data-wipe-ratio="1">${syllableContent}</span>`;
+            const isLineSyncedFinished = isLineSyncedWithGlow ? ' finished' : '';
+            return x`<span class="lyrics-syllable${wordIsRTL ? ' rtl-text' : ''}${groupLineSynced ? ' line-synced' : ''}${animateSyllable ? ' has-chars' : ' no-chars'}${isLineSyncedFinished}" ?data-word-boundary="${isLast && mainHasTrailingSpace[groupIdx]}" ?data-leading-boundary="${isFirst && mainHasLeadingSpace[groupIdx]}" data-start-time="${startTimeMs}" data-end-time="${endTimeMs}" data-duration="${durationMs}" data-word-duration="${wordDuration}" data-syllable-index="${sylIdx}" data-word-index="${groupIdx}" data-word-length="${visibleWordLength}" data-wipe-ratio="1">${syllableContent}</span>`;
           };
           const wordClusters = mainClustersByWord?.[groupIdx];
           return x`<span dir="${wordIsRTL ? 'rtl' : 'ltr'}" class="lyrics-word${isGrowable ? ' growable' : ''}${isCharRise ? ' char-rise' : ''}${isCharDrag ? ' char-drag' : ''}${isGlowing ? ' glowing' : ''}${shouldAllowBreak ? ' allow-break' : ''}${groupLineSynced ? ' line-synced-word' : ''}" data-virtual-word-id="${virtualWordId}" data-virtual-word-start="${virtualWordStart}" data-virtual-word-end="${virtualWordEnd}">${wordClusters ? wordClusters.map(cluster => {
